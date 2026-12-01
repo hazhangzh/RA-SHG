@@ -222,12 +222,16 @@ Per-point measurement loop (outline):
 
 ---
 
-## 5. Open questions (needed before writing code)
+## 5. Decisions (answered)
 
-1. Rotation stage model on each KDC101 (PRM1-Z8?), and the three serial numbers.
-2. SR400 link: RS-232 (through which USB-serial adapter?) or GPIB (which adapter)?
-3. Laser repetition rate: CW gates, or gated counting with a trigger?
-4. Analyzer configurations per scan: parallel only, perpendicular only, or both
-   (two passes, or ∥ and ⊥ at each angle)?
-5. Acquisition PC OS (Windows + Kinesis drivers assumed).
-6. Desired angle range/step and count window per point.
+1. All three mounts are PRM1Z8 on KDC101 (`scale="PRM1-Z8"`).
+2. The SR400 is on GPIB through a GPIB-USB adapter. The notebook supports VISA adapters (NI/Keysight) and Prologix.
+   **Never send a GPIB device clear: the SR400 recalls its default settings on SDC/DCL.**
+3. The laser runs at 200 kHz and its reference goes to SR400 TRIG, so **gated counting** is used: T counts triggers and
+   each channel has its own gate. Keep counts/pulse ≲ 0.1 (pile-up). Gate delay + width must be < 4 µs.
+4. Parallel and/or perpendicular analyzers are chosen by the user (`ANALYZER_CONFIGS`), measured sequentially or interleaved.
+5. Range, step, window and zero offsets are set by the user. The lab PC runs Windows.
+6. PMT current output: the SR400's 50 Ω input turns the current pulse into a voltage pulse directly, but single-photon pulses
+   from the H10721 are only ~10 mV. Use a fast 50 Ω voltage preamp (e.g. SR445A), never a transimpedance amp.
+
+Implementation: `RA_SHG_measurement.ipynb`.
